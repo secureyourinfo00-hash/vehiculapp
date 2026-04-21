@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Information - SQLite Linked</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>معلومات عن السيارات</header>
+
+<div class="container">
+
+  <div class="db-box">
+    <div class="db-row">
+      <div>
+        <strong>Database Link</strong><br>
+        Choose your <code>database.db</code> SQLite file, then click <strong>Load Database</strong>.
+      </div>
+      <input type="file" id="dbFile" accept=".db,.sqlite,.sqlite3,.db3" />
+      <button class="action-btn primary" id="loadDbBtn">Load Database</button>
+    </div>
+    <div id="dbStatus" class="status">Database is not loaded yet.</div>
+    <div class="small-note">This version follows your Access macros: wildcard <code>*</code>, year range, and type list filtered by selected brand.</div>
+  </div>
+
+  <section id="home" class="screen active">
+    <div class="card">
+      <h2 class="screen-title">Home</h2>
+      <p class="hint">Choose a search type. Every search opens the same result screen.</p>
+      <div class="menu-grid">
+        <button class="menu-btn" onclick="showScreen('general-search')">بحث عام</button>
+        <button class="menu-btn" onclick="showScreen('search-nb')">بحث بالرقم</button>
+        <button class="menu-btn" onclick="showScreen('search-chassis')">بحث برقم الهيكل</button>
+        <button class="menu-btn" onclick="showScreen('search-engine')">بحث برقم المحرك</button>
+        <button class="menu-btn" onclick="showScreen('search-name')">بحث بالاسم</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="general-search" class="screen">
+    <div class="card">
+      <div class="toolbar">
+        <button class="action-btn light" onclick="showScreen('home')">Back to Home</button>
+        <button class="action-btn light" onclick="clearGeneral()">Clear Fields</button>
+        <button class="action-btn primary" onclick="runGeneralSearch()">Search</button>
+      </div>
+
+      <h2 class="screen-title">General Search</h2>
+      <p class="hint">This follows your Access form logic:
+- filled fields are used as filters
+- empty fields are ignored
+- * works as wildcard
+- year can be single value or from/to range</p>
+
+      <div class="form-grid">
+        <input id="g_ActualNB">
+        <div class="lbl">الرقم</div>
+
+        <input id="g_CodeDesc" />
+        <div class="lbl">الرمز</div>
+
+        <select id="g_Brand"></select>
+        <div class="lbl">الماركة</div>
+
+        <select id="g_Model"></select>
+        <div class="lbl">الطراز</div>
+
+        <input id="g_PRODDATE_FROM" placeholder="from">
+        <div class="lbl">سنة الصنع من</div>
+
+        <input id="g_PRODDATE_TO" placeholder="to">
+        <div class="lbl">سنة الصنع إلى</div>
+
+        <input id="g_UtilisDesc">
+        <div class="lbl">وجهة الاستعمال</div>
+
+        <input id="g_Chassis">
+        <div class="lbl">رقم الهيكل</div>
+
+        <input id="g_Moteur">
+        <div class="lbl">رقم المحرك</div>
+
+        <input id="g_dateaquisition">
+        <div class="lbl">سنة الدخول</div>
+
+        <input id="g_PreMiseCirc">
+        <div class="lbl">تاريخ الملكية</div>
+
+        <select id="g_CouleurDesc"></select>
+        <div class="lbl">اللون</div>
+
+        <input id="g_Prenom">
+        <div class="lbl">الشهرة</div>
+
+        <input id="g_Nom">
+        <div class="lbl">الاسم</div>
+
+        <input id="g_NomMere">
+        <div class="lbl">اسم الأم</div>
+
+        <input id="g_NoRegProp">
+        <div class="lbl">السجل والصحيفة</div>
+
+        <input id="g_BirthPlace">
+        <div class="lbl">مكان الولادة</div>
+
+        <input id="g_AgeProp">
+        <div class="lbl">تاريخ الولادة</div>
+
+        <input id="g_TelProp">
+        <div class="lbl">رقم الهاتف</div>
+
+        <textarea id="g_Addresse" class="full-row"></textarea>
+        <div class="lbl full-row">العنوان</div>
+      </div>
+
+      <div id="generalStatus" class="status"></div>
+    </div>
+  </section>
+
+  <section id="search-nb" class="screen">
+    <div class="card">
+      <div class="toolbar">
+        <button class="action-btn light" onclick="showScreen('home')">Back to Home</button>
+        <button class="action-btn primary" onclick="searchByNumberAndCode()">Search</button>
+      </div>
+      <h2 class="screen-title">Search by Number</h2>
+      <div class="search-name">
+        <input id="s_nb">
+        <div class="lbl">الرقم</div>
+
+        <input id="s_nb_code" />
+        <div class="lbl">الرمز</div>
+      </div>
+      <div id="nbStatus" class="status"></div>
+    </div>
+  </section>
+
+  <section id="search-chassis" class="screen">
+    <div class="card">
+      <div class="toolbar">
+        <button class="action-btn light" onclick="showScreen('home')">Back to Home</button>
+        <button class="action-btn primary" onclick="simpleSearch('Chassis','s_chassis')">Search</button>
+      </div>
+      <h2 class="screen-title">Search by Chassis</h2>
+      <div class="search-small">
+        <input id="s_chassis">
+        <div class="lbl">رقم الهيكل</div>
+      </div>
+      <div id="chassisStatus" class="status"></div>
+    </div>
+  </section>
+
+  <section id="search-engine" class="screen">
+    <div class="card">
+      <div class="toolbar">
+        <button class="action-btn light" onclick="showScreen('home')">Back to Home</button>
+        <button class="action-btn primary" onclick="simpleSearch('Moteur','s_engine')">Search</button>
+      </div>
+      <h2 class="screen-title">Search by Engine</h2>
+      <div class="search-small">
+        <input id="s_engine">
+        <div class="lbl">رقم المحرك</div>
+      </div>
+      <div id="engineStatus" class="status"></div>
+    </div>
+  </section>
+
+  <section id="search-name" class="screen">
+    <div class="card">
+      <div class="toolbar">
+        <button class="action-btn light" onclick="showScreen('home')">Back to Home</button>
+        <button class="action-btn primary" onclick="searchByName()">Search</button>
+      </div>
+      <h2 class="screen-title">Search by Name</h2>
+      <div class="search-name">
+        <input id="s_nom">
+        <div class="lbl">الاسم</div>
+
+        <input id="s_prenom">
+        <div class="lbl">الشهرة</div>
+      </div>
+      <div id="nameStatus" class="status"></div>
+    </div>
+  </section>
+
+  <section id="result-screen" class="screen">
+    <div class="card">
+      <div class="toolbar">
+        <button class="action-btn light" onclick="goBack()">Back</button>
+        <button class="action-btn light" onclick="showScreen('home')">Home</button>
+      </div>
+
+      <h2 class="screen-title">معلومات عن السيارات</h2>
+
+      <div class="form-grid">
+        <input id="r_ActualNB" readonly>
+        <div class="lbl">الرقم</div>
+
+        <input id="r_CodeDesc" readonly>
+        <div class="lbl">الرمز</div>
+
+        <input id="r_Brand" readonly>
+        <div class="lbl">الماركة</div>
+
+        <input id="r_Model" readonly>
+        <div class="lbl">الطراز</div>
+
+        <input id="r_PRODDATE" readonly>
+        <div class="lbl">سنة الصنع</div>
+
+        <input id="r_UtilisDesc" readonly>
+        <div class="lbl">وجهة الاستعمال</div>
+
+        <input id="r_Chassis" readonly>
+        <div class="lbl">رقم الهيكل</div>
+
+        <input id="r_Moteur" readonly>
+        <div class="lbl">رقم المحرك</div>
+
+        <input id="r_dateaquisition" readonly>
+        <div class="lbl">سنة الدخول</div>
+
+        <input id="r_PreMiseCirc" readonly>
+        <div class="lbl">تاريخ الملكية</div>
+
+        <input id="r_CouleurDesc" readonly>
+        <div class="lbl">اللون</div>
+
+        <input id="r_Prenom" readonly>
+        <div class="lbl">الشهرة</div>
+
+        <input id="r_Nom" readonly>
+        <div class="lbl">الاسم</div>
+
+        <input id="r_NomMere" readonly>
+        <div class="lbl">اسم الأم</div>
+
+        <input id="r_NoRegProp" readonly>
+        <div class="lbl">السجل والصحيفة</div>
+
+        <input id="r_BirthPlace" readonly>
+        <div class="lbl">مكان الولادة</div>
+
+        <input id="r_AgeProp" readonly>
+        <div class="lbl">تاريخ الولادة</div>
+
+        <input id="r_TelProp" readonly>
+        <div class="lbl">رقم الهاتف</div>
+
+        <textarea id="r_Addresse" class="full-row" readonly></textarea>
+        <div class="lbl full-row">العنوان</div>
+      </div>
+
+      <div id="resultStatus" class="status"></div>
+
+      <div class="result-nav">
+        <button class="action-btn light" onclick="prevResult()">⬅ Previous</button>
+        <button class="action-btn light" onclick="nextResult()">Next ➡</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/sql-wasm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
